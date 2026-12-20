@@ -18,7 +18,7 @@ from typing import Any, Mapping
 
 GiB = 1024 ** 3
 
-_DEFAULT_MODEL = "google/gemma-4-12B-it-qat-w4a16-ct"
+_DEFAULT_MODEL = "Qwen/Qwen3.8-Flash-Next"
 
 
 def _int(env: Mapping[str, str], key: str, default: int) -> int:

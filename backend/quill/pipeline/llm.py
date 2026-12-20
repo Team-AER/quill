@@ -11,7 +11,7 @@ Features
   to ``json_object`` + local validation + one repair retry, and remembers that
   for the rest of the process.
 - Images as base64 ``image_url`` data URLs.
-- ``chat_template_kwargs: {"enable_thinking": false}`` by default.
+- Qwen Flash Next uses low reasoning. Other models keep their existing thinking control.
 - Timeouts; 2 retries with exponential backoff on 5xx / 429 / timeouts / conn errors.
 - ``StagePaused`` when the model's catalog status is disabled/quarantined
   (via ``quill.pipeline.catalog.model_status``, imported lazily; unknown -> proceed),
@@ -38,7 +38,7 @@ from typing import Any, Callable, Iterable, Sequence
 log = logging.getLogger("quill.llm")
 
 DEFAULT_GATEWAY = "http://localhost:4000/v1"
-DEFAULT_MODEL = "google/gemma-4-12B-it-qat-w4a16-ct"
+DEFAULT_MODEL = "Qwen/Qwen3.8-Flash-Next"
 PROMPTS_DIR = Path(__file__).with_name("prompts")
 
 # (status, parsed_json_body_or_None, raw_text)
@@ -346,8 +346,11 @@ class LLMClient:
             "messages": messages,
             "max_tokens": max_tokens or self.max_tokens,
             "temperature": self.temperature if temperature is None else temperature,
-            "chat_template_kwargs": {"enable_thinking": bool(thinking)},
         }
+        if self.model == "Qwen/Qwen3.8-Flash-Next":
+            payload["reasoning_effort"] = "low"
+        else:
+            payload["chat_template_kwargs"] = {"enable_thinking": bool(thinking)}
         if response_format:
             payload["response_format"] = response_format
         return self._post(payload)
