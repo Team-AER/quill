@@ -11,7 +11,7 @@ def test_defaults():
     assert s.data_dir == Path("/var/lib/quill")
     assert s.gateway_url == "http://localhost:4000/v1"
     assert s.stt_model == "aer-stt-v1"
-    assert s.text_model == s.vision_model == "google/gemma-4-12B-it-qat-w4a16-ct"
+    assert s.text_model == s.vision_model == "mistral-5-nano"
     assert s.max_upload_bytes == 10 * GiB
     assert s.video_retention_days == 14
     assert (s.stt_concurrency, s.vision_concurrency, s.frames_per_hour, s.max_frames) == (3, 2, 40, 200)

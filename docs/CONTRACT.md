@@ -39,7 +39,7 @@ deploy/                       [E] provision/deploy/install scripts, systemd unit
 ## Config (env, all prefixed QUILL_)
 `DATA_DIR` (/var/lib/quill), `GATEWAY_URL` (http://localhost:4000/v1),
 `STT_MODEL` (aer-stt-v1), `VISION_MODEL` and `TEXT_MODEL`
-(google/gemma-4-12B-it-qat-w4a16-ct), `DIARIZER_CMD`
+(`mistral-5-nano`), `DIARIZER_CMD`
 (/opt/quill/diarizer-venv/bin/quill-diarize), `MAX_UPLOAD_BYTES` (10 GiB),
 `VIDEO_RETENTION_DAYS` (14), `STT_CONCURRENCY` (3), `VISION_CONCURRENCY` (2),
 `FRAMES_PER_HOUR` (40), `MAX_FRAMES` (200), `SECRET_KEY`, `PUBLIC_URL`.

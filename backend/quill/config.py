@@ -18,7 +18,8 @@ from typing import Any, Mapping
 
 GiB = 1024 ** 3
 
-_DEFAULT_MODEL = "google/gemma-4-12B-it-qat-w4a16-ct"
+MISTRAL_NANO = "mistral-5-nano"
+DEFAULT_MODEL = MISTRAL_NANO
 
 
 def _int(env: Mapping[str, str], key: str, default: int) -> int:
@@ -41,8 +42,8 @@ class Settings:
     data_dir: Path = Path("/var/lib/quill")
     gateway_url: str = "http://localhost:4000/v1"
     stt_model: str = "aer-stt-v1"
-    vision_model: str = _DEFAULT_MODEL
-    text_model: str = _DEFAULT_MODEL
+    vision_model: str = DEFAULT_MODEL
+    text_model: str = DEFAULT_MODEL
     diarizer_cmd: str = "/opt/quill/diarizer-venv/bin/quill-diarize"
     max_upload_bytes: int = 10 * GiB
     # Days after the pipeline finishes before the source video is deleted.
@@ -66,8 +67,8 @@ class Settings:
             data_dir=Path(_str(env, "DATA_DIR", "/var/lib/quill")),
             gateway_url=_str(env, "GATEWAY_URL", "http://localhost:4000/v1").rstrip("/"),
             stt_model=_str(env, "STT_MODEL", "aer-stt-v1"),
-            vision_model=_str(env, "VISION_MODEL", _DEFAULT_MODEL),
-            text_model=_str(env, "TEXT_MODEL", _DEFAULT_MODEL),
+            vision_model=_str(env, "VISION_MODEL", DEFAULT_MODEL),
+            text_model=_str(env, "TEXT_MODEL", DEFAULT_MODEL),
             diarizer_cmd=_str(env, "DIARIZER_CMD", "/opt/quill/diarizer-venv/bin/quill-diarize"),
             max_upload_bytes=_int(env, "MAX_UPLOAD_BYTES", 10 * GiB),
             video_retention_days=_int(env, "VIDEO_RETENTION_DAYS", 14),

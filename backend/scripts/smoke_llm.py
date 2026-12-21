@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Live smoke check of Quill's LLM request shapes against llm-proxy.
 
-Makes three small real calls through QUILL_GATEWAY_URL (default
-http://localhost:4000/v1): a JSON-schema text call (key moments), a JSON-schema
-map call (synthesis) and one vision call on a PIL-drawn "slide". Read-only for
+Checks key moments, note synthesis and two passes over a synthetic slide
+through QUILL_GATEWAY_URL (default http://localhost:4000/v1). Read-only for
 the gateway (GET catalog + POST chat completions). Not part of the unit tests.
 
     backend/.venv/bin/python backend/scripts/smoke_llm.py [--model MODEL]
@@ -56,7 +55,7 @@ def make_slide() -> bytes:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="google/gemma-4-12B-it-qat-w4a16-ct")
+    ap.add_argument("--model", default=llm.DEFAULT_MODEL)
     args = ap.parse_args()
     s = Settings.from_env()
     print(f"gateway: {s.gateway_url}  model: {args.model}")

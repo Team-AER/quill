@@ -65,7 +65,7 @@ against Team AER's llm-proxy with [Avifors](https://github.com/Team-AER/avifors)
 and expects:
 
 - `POST /v1/chat/completions` with JSON-schema structured output, and a model that accepts
-  images (frames and notes; Gemma 4 12B by default).
+  images (Mistral 5 Nano by default).
 - A durable speech-to-text jobs API: `POST /v1/audio/transcriptions/jobs`, `GET .../jobs/{id}`,
   `GET .../jobs/{id}/result`, `DELETE .../jobs/{id}` (see `backend/quill/pipeline/stt.py`).
 - `GET /catalog.json` with each model's status, so Quill can pause when a model is disabled.
@@ -165,7 +165,7 @@ application defaults and additional optional settings:
 | `QUILL_DATA_DIR` | `/var/lib/quill` | database, uploads, media, backups |
 | `QUILL_GATEWAY_URL` | `http://localhost:4000/v1` | the model gateway |
 | `QUILL_STT_MODEL` | `aer-stt-v1` | admins can switch between ready models in Settings |
-| `QUILL_VISION_MODEL`, `QUILL_TEXT_MODEL` | `google/gemma-4-12B-it-qat-w4a16-ct` | |
+| `QUILL_VISION_MODEL`, `QUILL_TEXT_MODEL` | `mistral-5-nano` | Low reasoning for frames and high for transcript analysis and notes. |
 | `QUILL_DIARIZER_CMD` | `/opt/quill/diarizer-venv/bin/quill-diarize` | |
 | `QUILL_MAX_UPLOAD_BYTES` | 10 GiB | |
 | `QUILL_VIDEO_RETENTION_DAYS` | `14` | source video only; `-1` keeps it, `0` deletes after processing |

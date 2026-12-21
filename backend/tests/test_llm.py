@@ -52,11 +52,24 @@ def test_request_shape_json_schema_and_thinking_off():
     assert url == "http://gw.test/v1/chat/completions"
     assert payload["model"] == "m"
     assert payload["chat_template_kwargs"] == {"enable_thinking": False}
+    assert "reasoning_effort" not in payload
     rf = payload["response_format"]
     assert rf["type"] == "json_schema"
     assert rf["json_schema"]["name"] == "thing"
     assert rf["json_schema"]["schema"] == SCHEMA
     assert timeout == 60.0
+
+
+@pytest.mark.parametrize(("thinking", "effort"), [(None, "high"), (True, "high"), (False, "low")])
+def test_mistral_reasoning_survives_schema_fallback_and_repair(thinking, effort):
+    t = FakeTransport([(400, None, "unsupported json_schema"), ok("{}"), ok('{"name":"x","score":2}')])
+    c = LLMClient(transport=t)
+    assert c.chat_json([user_message("hi")], SCHEMA, thinking=thinking)["score"] == 2
+    assert len(t.calls) == 3
+    for _, payload, _ in t.calls:
+        assert payload["model"] == "mistral-5-nano"
+        assert payload["reasoning_effort"] == effort
+        assert "chat_template_kwargs" not in payload
 
 
 def test_image_data_url(tmp_path):
