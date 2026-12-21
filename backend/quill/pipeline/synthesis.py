@@ -12,7 +12,7 @@ the reduce step. Every decision/action/question is then grounded against the
 transcript (t inside the meeting, lexical overlap with lines within ±90 s).
 
 Budget: each map call carries <= ~14k transcript tokens; the reduce input is
-kept under ~40k tokens; both are far below Gemma's 131072 context.
+kept under ~40k tokens.
 """
 from __future__ import annotations
 

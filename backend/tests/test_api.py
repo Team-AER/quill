@@ -253,8 +253,8 @@ def test_system_without_catalog(client, monkeypatch):
     assert r["disk"]["free_bytes"] > 0 and "worker" in r
 
 
-def test_system_with_catalog(client, monkeypatch):
-    fake_catalog(monkeypatch, {"aer-stt-v1": "disabled", "google/gemma-4-12B-it-qat-w4a16-ct": {"status": "ready"}})
+def test_system_with_catalog(client, settings, monkeypatch):
+    fake_catalog(monkeypatch, {"aer-stt-v1": "disabled", settings.text_model: {"status": "ready"}})
     r = client.get("/api/system").json()
     assert r["stt"]["status"] == "disabled" and r["vision"]["status"] == "ready" and r["text"]["status"] == "ready"
 

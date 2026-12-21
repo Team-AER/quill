@@ -78,6 +78,7 @@ def test_run_analyses_each_moment_and_indexes(env, monkeypatch):
         assert content[0]["type"] == "image_url"
         assert content[0]["image_url"]["url"].startswith("data:image/jpeg;base64,")
         assert payload["response_format"]["json_schema"]["schema"] == vision.FRAME_SCHEMA
+        assert payload["model"] == "mistral-5-nano"
         assert payload["reasoning_effort"] == "low"
         assert "chat_template_kwargs" not in payload
         return ok(json.dumps(RESULT))

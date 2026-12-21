@@ -179,6 +179,9 @@ def test_run_with_transcript(env, monkeypatch):
 
     def transport(url, payload, timeout):
         requests.append(payload)
+        assert payload["model"] == "mistral-5-nano"
+        assert payload["reasoning_effort"] == "high"
+        assert "chat_template_kwargs" not in payload
         assert payload["response_format"]["type"] == "json_schema"
         user = payload["messages"][1]["content"]
         assert "[05:05] S1: As you can see" in user

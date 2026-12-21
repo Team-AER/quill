@@ -11,7 +11,7 @@ Features
   to ``json_object`` + local validation + one repair retry, and remembers that
   for the rest of the process.
 - Images as base64 ``image_url`` data URLs.
-- Qwen Flash Next uses low reasoning. Other models keep their existing thinking control.
+- Mistral 5 Nano uses high reasoning for text and low for frame analysis.
 - Timeouts; 2 retries with exponential backoff on 5xx / 429 / timeouts / conn errors.
 - ``StagePaused`` when the model's catalog status is disabled/quarantined
   (via ``quill.pipeline.catalog.model_status``, imported lazily; unknown -> proceed),
@@ -35,10 +35,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
+from quill.config import DEFAULT_MODEL, MISTRAL_NANO
+
 log = logging.getLogger("quill.llm")
 
 DEFAULT_GATEWAY = "http://localhost:4000/v1"
-DEFAULT_MODEL = "Qwen/Qwen3.8-Flash-Next"
 PROMPTS_DIR = Path(__file__).with_name("prompts")
 
 # (status, parsed_json_body_or_None, raw_text)
@@ -338,8 +339,11 @@ class LLMClient:
         response_format: dict | None = None,
         max_tokens: int | None = None,
         temperature: float | None = None,
-        thinking: bool = False,
+        thinking: bool | None = None,
     ) -> ChatResult:
+        """Mistral Nano defaults to high effort and uses low for thinking=False.
+        Other models default to thinking disabled.
+        """
         self.check_model_enabled()
         payload: dict[str, Any] = {
             "model": self.model,
@@ -347,8 +351,8 @@ class LLMClient:
             "max_tokens": max_tokens or self.max_tokens,
             "temperature": self.temperature if temperature is None else temperature,
         }
-        if self.model == "Qwen/Qwen3.8-Flash-Next":
-            payload["reasoning_effort"] = "low"
+        if self.model == MISTRAL_NANO:
+            payload["reasoning_effort"] = "low" if thinking is False else "high"
         else:
             payload["chat_template_kwargs"] = {"enable_thinking": bool(thinking)}
         if response_format:
@@ -364,6 +368,7 @@ class LLMClient:
         name: str = "result",
         max_tokens: int | None = None,
         temperature: float | None = None,
+        thinking: bool | None = None,
     ) -> dict:
         """Return a dict that validates against ``schema``.
 
@@ -379,11 +384,13 @@ class LLMClient:
         if self.schema_mode != "json_schema":
             msgs = _with_schema_hint(msgs, schema)
         try:
-            res = self.chat(msgs, response_format=rf, max_tokens=max_tokens, temperature=temperature)
+            res = self.chat(msgs, response_format=rf, max_tokens=max_tokens, temperature=temperature,
+                            thinking=thinking)
         except _SchemaUnsupported:
             log.warning("gateway rejected json_schema; falling back to json_object for %s", self.model)
             self.schema_mode = "json_object"
-            return self.chat_json(messages, schema, name=name, max_tokens=max_tokens, temperature=temperature)
+            return self.chat_json(messages, schema, name=name, max_tokens=max_tokens, temperature=temperature,
+                                  thinking=thinking)
 
         errors: list[str]
         try:
@@ -398,7 +405,7 @@ class LLMClient:
                                                   schema=json.dumps(schema))
         msgs2 = msgs + [{"role": "assistant", "content": res.content[:20000]},
                         {"role": "user", "content": repair}]
-        res2 = self.chat(msgs2, response_format=rf, max_tokens=max_tokens, temperature=0.0)
+        res2 = self.chat(msgs2, response_format=rf, max_tokens=max_tokens, temperature=0.0, thinking=thinking)
         try:
             value = parse_json_loose(res2.content)
         except (ValueError, json.JSONDecodeError) as e:

@@ -86,7 +86,8 @@ def analyse_frame(client: LLMClient, image_path: Path, t: float, look_for: str |
     system = load_prompt("vision_system.txt")
     msgs = [{"role": "system", "content": system},
             user_message(build_prompt(t, look_for, why, ctx_lines), [image_path])]
-    return normalize_result(client.chat_json(msgs, FRAME_SCHEMA, name="frame_analysis", max_tokens=2048))
+    return normalize_result(client.chat_json(msgs, FRAME_SCHEMA, name="frame_analysis", max_tokens=2048,
+                                             thinking=False))
 
 
 # ---------------------------------------------------------------- stage
